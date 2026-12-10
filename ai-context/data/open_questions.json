@@ -1,6 +1,8 @@
 {
   "source": "02_PRD.md",
   "version": "V0.4",
+  "status": "HISTORICAL_REVIEW_AGAINST_V0.5",
+  "current_prd": "PRD_物业小程序一期_V0.5_业务确认整理稿_2026-12-10.md",
   "count": 13,
   "rule": "凡 status=OPEN 的条目不得写死进代码；default_value 仅为本文建议值",
   "items": [

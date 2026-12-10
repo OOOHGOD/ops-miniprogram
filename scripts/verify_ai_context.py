@@ -1,17 +1,19 @@
 # -*- coding: utf-8 -*-
-"""校验 AI 资料包：文件存在 / 链接可达 / JSON 合法 / 双份 PRD 一致 / 无敏感串。"""
+"""校验当前 V0.5 入口和 V0.4 历史资料：文件、链接、JSON、旧镜像、敏感串。"""
 import os, io, re, json, hashlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 AI = ROOT / "ai-context"
 PRD = ROOT / "PRD_物业小程序一期_V0.3_2026-11-24.md"
+CURRENT = ROOT / "PRD_物业小程序一期_V0.5_业务确认整理稿_2026-12-10.md"
 
 def sha(p): return hashlib.sha256(io.open(p, "rb").read()).hexdigest()
 
 # ---------- 1. 必需文件 ----------
 REQUIRED = [
     "llms.txt", "AGENTS.md", "README.md", "AI_CONTEXT.md",
+    CURRENT.name,
     "ai-context/00_INDEX.md", "ai-context/01_SUMMARY.md", "ai-context/02_PRD.md",
     "ai-context/03_DECISIONS.md", "ai-context/04_OPEN_QUESTIONS.md",
     "ai-context/05_GLOSSARY.md", "ai-context/06_CHANGELOG.md", "ai-context/07_EVIDENCE_MAP.md",
@@ -52,10 +54,16 @@ print("3) JSON: fr=%d(unique %d, range %s..%s) | U=%d | req items=%d standards=%
 assert len(ids) == 93 and len(set(ids)) == 93 and ids[0] == "FR-01" and ids[-1] == "FR-93"
 assert len(uids) == 13 and all(x["status"] == "OPEN" for x in uq["items"])
 assert len(rq["items"]) == 31 and len(rq["standards"]) == 16 and len(rq["answered"]) == 18
+assert vs["active_version"] == "V0.5" and vs["active_file"] == CURRENT.name
+assert fr["status"] == "HISTORICAL_NOT_MIGRATED_TO_V0.5"
+assert uq["status"] == "HISTORICAL_REVIEW_AGAINST_V0.5"
+assert rq["status"] == "HISTORICAL_V0.4_EVIDENCE_NOT_CURRENT_SCOPE"
+current_text = io.open(CURRENT, encoding="utf-8").read()
+assert all(s in current_text for s in ("日常巡检优先", "处理人不能验收", "3 周", "WeUI WXSS", "主管填写表 C"))
 
 # ---------- 4. PRD 双份一致 ----------
 same = sha(PRD) == sha(AI / "02_PRD.md")
-print("4) PRD mirror sha256 match:", same, "|", sha(AI / "02_PRD.md")[:16])
+print("4) V0.4 historical PRD mirror sha256 match:", same, "|", sha(AI / "02_PRD.md")[:16])
 
 # ---------- 5. 敏感串 ----------
 SENS = re.compile(r"(?i)(wx[0-9a-f]{16}|ltd-swan-[0-9a-z]+|C:\\\\?Users\\\\?DC|appsecret\s*=\s*[A-Za-z0-9]{8,})")
@@ -66,7 +74,7 @@ for dp, _, fns in os.walk(AI):
         if p.suffix not in (".md", ".json", ".txt"): continue
         if SENS.search(io.open(p, encoding="utf-8", errors="ignore").read()):
             leaks.append(str(p.relative_to(ROOT)))
-for f in ("llms.txt", "AGENTS.md", "README.md", "AI_CONTEXT.md"):
+for f in ("llms.txt", "AGENTS.md", "README.md", "AI_CONTEXT.md", CURRENT.name):
     if SENS.search(io.open(ROOT / f, encoding="utf-8", errors="ignore").read()):
         leaks.append(f)
 print("5) sensitive leaks:", len(leaks), leaks if leaks else "")
@@ -88,7 +96,7 @@ contract = {
     "RTM TC 编号": len(re.findall(r"`TC-\d{3}`", prd_txt)) >= 93,
     "08 速查": (AI / "08_DELIVERY_CONTRACT.md").exists(),
 }
-print("7) V0.4 contract:", "PASS" if all(contract.values()) else "FAIL",
+print("7) historical V0.4 contract:", "PASS" if all(contract.values()) else "FAIL",
       [k for k, ok in contract.items() if not ok] or "")
 assert all(contract.values())
 
