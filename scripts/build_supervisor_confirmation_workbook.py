@@ -137,7 +137,13 @@ def write_rows(ws, start_row: int, rows: list[list]) -> int:
 
 wb = Workbook()
 wb.remove(wb.active)
-wb.calculation = CalcProperties(calcMode="auto", fullCalcOnLoad=True)
+wb.calculation = CalcProperties(
+    calcMode="autoNoTable",
+    fullCalcOnLoad=True,
+    iterate=True,
+    iterateCount=100,
+    iterateDelta=0.001,
+)
 
 # 填写说明
 ws = wb.create_sheet("填写说明")
@@ -217,6 +223,7 @@ rows = [
     ["A-08", "电梯困人", "监控室", "工程部通知维保，工程主管到场查看并组织解救", None, "电梯困人；楼宇和电梯编号待填", None, "待填", None],
     ["A-09", "高空坠物/坠落物", "秩序值班室", "秩序队长警戒；工程主管/工程岗排险；物业经理上报；客服通知商户", None, "归档预案表 16~18；Ⅰ/Ⅱ/Ⅲ级区域待核定", None, "待填", None],
     ["A-10", "其他预案事件", "相关部门", "工程部、保安部、保洁部、客服按预案分头处置", None, "暴风雨、堵塞、爆管、停车事故；部位清单待填", None, "待填", None],
+    ["A-11", "异常兜底", "无", "无有效处理人/验收人时进入主管待分配队列", "兜底处理人、兜底验收人及后台管理员待填", "全园区所有工单；企微身份未通过或在岗人员缺失时启用", None, "待填", None],
 ]
 end = write_rows(ws, 7, rows)
 style_body(ws, 7, end, 2, 10)
@@ -261,6 +268,8 @@ rows = [
     ["C-05", "电梯困人", "工程主管 2 分钟到场", None, None, "物业经理 → 电梯维保 → 必要时消防应急部门", None, "待填", None],
     ["C-06", "高空坠物", "Ⅰ级立即启动；Ⅱ级 30 分钟警戒排险、当日初查；Ⅲ级当日消除或封闭", None, None, "秩序队长/值班室 → 物业经理 → 运营/总经理", None, "待填", None],
     ["C-07", "突发事件总流程", "物业经理即时判断能否自行处理", None, None, "物业经理 → 应急分队 → 公安及有关部门", None, "待填", None],
+    ["C-08", "验收驳回返工", "验收驳回后回到处理中", "返工处理时限待填", "返工提醒节奏待填", None, "生效日期待填", "待填", None],
+    ["C-09", "通知失败兜底", "通知失败保留后台待办", None, None, "人工兜底对象待填", "生效日期待填", "待填", None],
 ]
 end = write_rows(ws, 7, rows)
 style_body(ws, 7, end, 2, 10)
@@ -285,6 +294,7 @@ rows = [
     ["P-01", "日频次", None, None, None, None, "待填", None],
     ["P-02", "周频次", None, None, None, None, "待填", None],
     ["P-03", "月频次", None, None, None, None, "待填", None],
+    ["P-04", "照片压缩", "所有巡检与随手拍照片", "全部上报人", "最大尺寸、文件体积和清晰度要求待填", "弱网实测后确定，不能压到无法辨认问题", "待填", None],
 ]
 end = write_rows(ws, 8, rows)
 style_body(ws, 8, end, 2, 9)
@@ -323,6 +333,8 @@ rows = [
     ["N-01", "巡检记录", None, None, None, None, "待填", None],
     ["N-02", "工单与验收记录", None, None, None, None, "待填", None],
     ["N-03", "整改通知书", None, None, None, None, "待填", None],
+    ["N-04", "通知书填写规则", "责任归属、收件人、整改要求、期限、复查人、签署方式", None, None, None, "待填", None],
+    ["N-05", "通知书审核下发", "主管审核后下发；谁审核、谁下发、谁签收待核定", None, None, None, "待填", None],
 ]
 end3 = write_rows(ws, section + 2, rows)
 style_body(ws, section + 2, end3, 2, 9)
@@ -352,6 +364,11 @@ rows = [
     ["S-12", "试点通过标准", "尚未细化", "明确完成率、超时率、打印完整性和问题关闭率", "业务负责人", "待填", None],
     ["S-13", "试点验收签字", "尚未签字", "三周后签字决定继续、修改或停止", "主管、业务负责人", "待签字", None],
     ["S-14", "云环境数据模式", "档案存在冲突", "确认实际数据库模式，避免与原设计不一致", "技术负责人", "待核定", None],
+    ["S-15", "方案适配比较结论", "尚未形成", "对自研路线与方案适配比较形成正式结论", "业务负责人、技术负责人", "待核定", None],
+    ["S-16", "跨企业登录实测", "未完成", "用各子公司真实账号验证多企业换会话和识别流程", "项目管理员、各企业管理员", "待填", None],
+    ["S-17", "消防自动判定范围", "尚未限定", "逐项确认哪些检查项可自动判定，其余保持人工复核", "消防安全责任人、工程主管", "待核定", None],
+    ["S-18", "防火门逐项核定", "园区部位台账缺失", "按设置部位、设计文件、适用标准逐项核对等级和检查方法", "消防安全责任人", "待核定", None],
+    ["S-19", "通知书审核下发规则", "尚未确认", "确定谁审核、谁下发、谁签收及不得下发的情形", "主管、法务/消防责任人", "待核定", None],
 ]
 end = write_rows(ws, 7, rows)
 style_body(ws, 7, end, 2, 8)
@@ -359,6 +376,24 @@ mark_readonly(ws, [f"B{r}" for r in range(7, end + 1)] + [f"C{r}" for r in range
 mark_input(ws, [f"F{r}" for r in range(7, end + 1)] + [f"H{r}" for r in range(7, end + 1)])
 add_dropdown(ws, "待填,已填,待核定,已核定,待签字,已签字,已完成", f"F7:F{end}")
 add_status_rules(ws, "F", 7, end)
+
+ws = wb["填写说明"]
+ws.merge_cells("B20:F20")
+ws["B20"] = "本次补充"
+ws["B20"].fill = PatternFill("solid", fgColor=PALE)
+ws["B20"].font = Font(name="Microsoft YaHei", size=11, bold=True, color=PRIMARY)
+extra_notes = [
+    "表 A 补充了无在岗处理人/验收人时的异常兜底规则。",
+    "表 C 补充了验收驳回返工时限和通知失败兜底对象。",
+    "巡检与紧急配置补充了照片压缩标准、通知书填写规则和审核下发规则。",
+    "主管组织确认补充了方案适配比较、跨企业登录实测、消防自动判定范围、防火门逐项核定及通知书下发规则。",
+]
+for i, text in enumerate(extra_notes, start=21):
+    ws.merge_cells(start_row=i, start_column=2, end_row=i, end_column=6)
+    ws.cell(row=i, column=2, value=text)
+    ws.cell(row=i, column=2).font = Font(name="Microsoft YaHei", size=10, color=TEXT)
+    ws.cell(row=i, column=2).alignment = Alignment(vertical="center", wrap_text=True)
+    ws.row_dimensions[i].height = 22
 
 for ws in wb.worksheets:
     ws.sheet_properties.pageSetUpPr.fitToPage = True
@@ -443,8 +478,7 @@ def apply_style_parts(path: Path) -> None:
                 xf.set("applyAlignment", "1")
                 alignment = xf.find(f"{S}alignment")
                 if alignment is None:
-                    alignment = ET.Element(f"{S}alignment")
-                    xf.append(alignment)
+                    alignment = ET.SubElement(xf, f"{S}alignment")
                 alignment.set("vertical", "center")
             replacements["xl/styles.xml"] = ET.tostring(styles, encoding="UTF-8", xml_declaration=True)
             theme = ET.fromstring(source.read("xl/theme/theme1.xml"), ET.XMLParser(resolve_entities=False, no_network=True))
