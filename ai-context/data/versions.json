@@ -1,8 +1,10 @@
 {
-  "active_version": "V0.4",
-  "active_file": "ai-context/02_PRD.md",
-  "human_mirror": "PRD_物业小程序一期_V0.3_2026-11-24.md",
-  "status": "回填稿，非冻结稿",
+  "active_version": "V0.5",
+  "active_file": "PRD_物业小程序一期_V0.5_业务确认整理稿_2026-12-10.md",
+  "human_mirror": null,
+  "status": "需求提出人已确认方向，业务负责人未签字；非冻结稿",
+  "legacy_technical_file": "ai-context/02_PRD.md",
+  "legacy_indexes": ["ai-context/data/fr_index.json", "ai-context/data/open_questions.json", "ai-context/data/requirements.json"],
   "chain": [
     {
       "v": "V0.2",
@@ -50,11 +52,17 @@
       "v": "V0.4",
       "date": "2026-11-26",
       "online": null,
-      "note": "B 档交付契约补齐：§5.10 51 条 P0 验收点、附录 K（RTM/埋点/异常/合规/页面/依赖/催办）、§4 导航框；FR 93 条与业务规则未变"
+      "note": "历史技术稿：B 档交付契约补齐；FR 93 条与业务规则未变，未按 V0.5 业务确认逐条迁移"
+    },
+    {
+      "v": "V0.5",
+      "date": "2026-12-10",
+      "online": null,
+      "note": "本轮业务确认整理：巡检优先、随手拍、工单派发与独立验收、超时升级、非常紧急拨号、单人上报三周试点、主管填写表、WeUI WXSS；待业务负责人签字"
     }
   ],
-  "note": "在线版最新为 V0.3.3；V0.4 以本仓库 02_PRD.md 为准。",
+  "note": "V0.5 当前业务稿为入口；V0.4 的 02_PRD.md 和相关 JSON 是历史技术候选。在线版本状态仍需另行核实。",
   "revision": 0,
-  "revision_date": "2026-11-26",
-  "revision_note": "V0.4 为新版本，暂无修订；V0.3.4 修订 1 的留痕见 06_CHANGELOG.md §2.1。"
+  "revision_date": "2026-12-10",
+  "revision_note": "V0.5 非冻结稿；旧 V0.4 历史技术稿和索引未逐条迁移。"
 }

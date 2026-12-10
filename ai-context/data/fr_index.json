@@ -1,6 +1,8 @@
 {
   "source": "02_PRD.md §5",
   "version": "V0.4",
+  "status": "HISTORICAL_NOT_MIGRATED_TO_V0.5",
+  "current_prd": "PRD_物业小程序一期_V0.5_业务确认整理稿_2026-12-10.md",
   "count": 93,
   "priority_breakdown": {
     "P0": 51,
