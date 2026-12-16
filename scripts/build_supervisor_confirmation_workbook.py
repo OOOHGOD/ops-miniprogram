@@ -160,11 +160,12 @@ intro_rows = [
     ["4", "表C-时限升级", "补齐处理时限、提醒节奏、升级路径", "主管", "业务负责人", "预案节点可作候选，仍需核定"],
     ["5", "巡检与紧急配置", "补齐巡检要求、紧急事项、电话和打印字段", "主管", "对应责任人", "号码只在受控环境维护"],
     ["6", "主管组织确认", "推动授权、消防标准、模板审核与试点签字", "主管组织", "各责任人", "主管不能代替其他责任人签字"],
+    ["7", "巡检与紧急配置-后台流程配置", "确认后台配置入口、AI 默认草稿、确认方式和版本规则", "主管", "业务负责人", "未确认草稿不能真实派单"],
 ]
 end = write_rows(ws, 7, intro_rows)
 style_body(ws, 7, end, 2, 7)
 
-ws.merge_cells("B15:F15")
+ws.merge_cells("B15:G15")
 ws["B15"] = "使用规则"
 ws["B15"].fill = PatternFill("solid", fgColor=PALE)
 ws["B15"].font = Font(name="Microsoft YaHei", size=11, bold=True, color=PRIMARY)
@@ -173,6 +174,7 @@ rules = [
     "公开仓库不保存姓名、手机号、企微 UserId 和企业凭证；这些字段填写在受限后台或内部副本。",
     "状态列使用“待填、已填、待核定、已核定、待签字、已签字”等固定选项。",
     "本工作簿是沟通与收集表，完成签字并同步到受限后台后，PRD 才能进入冻结流程。",
+    "流程规则可在小程序后台由主管直接填写；AI 先按现有通知流程和应急预案生成岗位级默认草稿，业务负责人确认后才正式启用。",
 ]
 for i, text in enumerate(rules, start=16):
     ws.merge_cells(start_row=i, start_column=2, end_row=i, end_column=6)
@@ -195,10 +197,11 @@ rows = [
 ]
 end = write_rows(ws, 7, rows)
 style_body(ws, 7, end, 2, 10)
-mark_readonly(ws, ["B7", "B8", "C7", "F7", "F8", "H7", "H8"])
-mark_input(ws, ["D7", "D8", "E7", "E8", "G7", "G8", "I7", "I8"])
-add_dropdown(ws, "待填,已填,待核定,已核定", "H7:H8")
-ws.merge_cells("B11:I11")
+mark_readonly(ws, ["B7", "B8", "C7", "F7", "F8", "G7", "G8"])
+mark_input(ws, ["D7", "D8", "E7", "E8", "H7", "H8", "I7", "I8", "J7", "J8"])
+add_dropdown(ws, "待填,已填,待核定,已核定", "I7:I8")
+add_status_rules(ws, "I", 7, 8)
+ws.merge_cells("B11:J11")
 ws["B11"] = "说明：花名册共 13 人，其中管理岗 2 人、秩序线 7 人、保洁 3 人、客服 1 人；13 人不是一期上报人数。具体人员姓名和企微 UserId 不写入本表。"
 ws["B11"].alignment = Alignment(wrap_text=True, vertical="center")
 ws["B11"].font = Font(name="Microsoft YaHei", size=10, color=MUTED)
@@ -227,9 +230,10 @@ rows = [
 ]
 end = write_rows(ws, 7, rows)
 style_body(ws, 7, end, 2, 10)
-mark_readonly(ws, [f"B{r}" for r in range(7, end + 1)] + [f"C{r}" for r in range(7, end + 1)] + [f"D{r}" for r in range(7, end + 1)])
-mark_input(ws, [f"F{r}" for r in range(7, end + 1)] + [f"G{r}" for r in range(7, end + 1)] + [f"I{r}" for r in range(7, end + 1)])
-add_dropdown(ws, "待填,已填,待核定,已核定,待签字,已签字", f"H7:H{end}")
+mark_readonly(ws, [f"B{r}" for r in range(7, end + 1)] + [f"C{r}" for r in range(7, end + 1)] + [f"D{r}" for r in range(7, end + 1)] + [f"E{r}" for r in range(7, end + 1)])
+mark_input(ws, [f"F{r}" for r in range(7, end + 1)] + [f"G{r}" for r in range(7, end + 1)] + [f"H{r}" for r in range(7, end + 1)] + [f"J{r}" for r in range(7, end + 1)])
+add_dropdown(ws, "待填,已填,待核定,已核定,待签字,已签字", f"I7:I{end}")
+add_status_rules(ws, "I", 7, end)
 
 # 表 B
 ws = wb.create_sheet("表B-独立验收")
@@ -248,9 +252,10 @@ rows = [
 ]
 end = write_rows(ws, 7, rows)
 style_body(ws, 7, end, 2, 9)
-mark_readonly(ws, [f"B{r}" for r in range(7, end + 1)] + [f"C{r}" for r in range(7, end + 1)])
-mark_input(ws, [f"E{r}" for r in range(7, end + 1)] + [f"F{r}" for r in range(7, end + 1)] + [f"I{r}" for r in range(7, end + 1)])
-add_dropdown(ws, "待填,已填,待核对,已核定,待签字,已签字", f"G7:G{end}")
+mark_readonly(ws, [f"B{r}" for r in range(7, end + 1)] + [f"C{r}" for r in range(7, end + 1)] + [f"D{r}" for r in range(7, end + 1)])
+mark_input(ws, [f"E{r}" for r in range(7, end + 1)] + [f"F{r}" for r in range(7, end + 1)] + [f"G{r}" for r in range(7, end + 1)] + [f"I{r}" for r in range(7, end + 1)])
+add_dropdown(ws, "待填,已填,待核对,已核定,待签字,已签字", f"H7:H{end}")
+add_status_rules(ws, "H", 7, end)
 
 # 表 C
 ws = wb.create_sheet("表C-时限升级")
@@ -273,9 +278,10 @@ rows = [
 ]
 end = write_rows(ws, 7, rows)
 style_body(ws, 7, end, 2, 10)
-mark_readonly(ws, [f"B{r}" for r in range(7, end + 1)] + [f"C{r}" for r in range(7, end + 1)] + [f"F{r}" for r in range(7, end + 1)])
-mark_input(ws, [f"D{r}" for r in range(7, end + 1)] + [f"E{r}" for r in range(7, end + 1)] + [f"G{r}" for r in range(7, end + 1)] + [f"I{r}" for r in range(7, end + 1)])
-add_dropdown(ws, "待填,已填,待核定,已核定,待签字,已签字", f"H7:H{end}")
+mark_readonly(ws, [f"B{r}" for r in range(7, end + 1)] + [f"C{r}" for r in range(7, end + 1)] + [f"D{r}" for r in range(7, end + 1)] + [f"G{r}" for r in range(7, end + 1)])
+mark_input(ws, [f"E{r}" for r in range(7, end + 1)] + [f"F{r}" for r in range(7, end + 1)] + [f"H{r}" for r in range(7, end + 1)] + [f"I{r}" for r in range(7, end + 1)] + [f"J{r}" for r in range(7, end + 1)])
+add_dropdown(ws, "待填,已填,待核定,已核定,待签字,已签字", f"I7:I{end}")
+add_status_rules(ws, "I", 7, end)
 
 # 巡检与紧急配置
 ws = wb.create_sheet("巡检与紧急配置")
@@ -298,8 +304,9 @@ rows = [
 ]
 end = write_rows(ws, 8, rows)
 style_body(ws, 8, end, 2, 9)
-mark_input(ws, [f"D{r}" for r in range(8, end + 1)] + [f"E{r}" for r in range(8, end + 1)] + [f"F{r}" for r in range(8, end + 1)] + [f"G{r}" for r in range(8, end + 1)] + [f"H{r}" for r in range(8, end + 1)] + [f"I{r}" for r in range(8, end + 1)])
+mark_input(ws, [f"D{r}" for r in range(8, end + 1)] + [f"E{r}" for r in range(8, end + 1)] + [f"F{r}" for r in range(8, end + 1)] + [f"G{r}" for r in range(8, end + 1)] + [f"I{r}" for r in range(8, end + 1)])
 add_dropdown(ws, "待填,已填,待核定,已核定", f"H8:H{end}")
+add_status_rules(ws, "H", 8, end)
 
 section = end + 2
 ws.merge_cells(start_row=section, start_column=2, end_row=section, end_column=9)
@@ -317,8 +324,9 @@ rows = [
 ]
 end2 = write_rows(ws, section + 2, rows)
 style_body(ws, section + 2, end2, 2, 9)
-mark_input(ws, [f"E{r}" for r in range(section + 2, end2 + 1)] + [f"F{r}" for r in range(section + 2, end2 + 1)] + [f"G{r}" for r in range(section + 2, end2 + 1)] + [f"I{r}" for r in range(section + 2, end2 + 1)] + [f"J{r}" for r in range(section + 2, end2 + 1)])
+mark_input(ws, [f"E{r}" for r in range(section + 2, end2 + 1)] + [f"F{r}" for r in range(section + 2, end2 + 1)] + [f"G{r}" for r in range(section + 2, end2 + 1)] + [f"I{r}" for r in range(section + 2, end2 + 1)])
 add_dropdown(ws, "待填,已填,待核定,已核定", f"H{section + 2}:H{end2}")
+add_status_rules(ws, "H", section + 2, end2)
 
 section = end2 + 2
 ws.merge_cells(start_row=section, start_column=2, end_row=section, end_column=9)
@@ -338,8 +346,34 @@ rows = [
 ]
 end3 = write_rows(ws, section + 2, rows)
 style_body(ws, section + 2, end3, 2, 9)
-mark_input(ws, [f"D{r}" for r in range(section + 2, end3 + 1)] + [f"E{r}" for r in range(section + 2, end3 + 1)] + [f"F{r}" for r in range(section + 2, end3 + 1)] + [f"G{r}" for r in range(section + 2, end3 + 1)] + [f"H{r}" for r in range(section + 2, end3 + 1)] + [f"I{r}" for r in range(section + 2, end3 + 1)] + [f"J{r}" for r in range(section + 2, end3 + 1)])
+mark_input(ws, [f"D{r}" for r in range(section + 2, end3 + 1)] + [f"E{r}" for r in range(section + 2, end3 + 1)] + [f"F{r}" for r in range(section + 2, end3 + 1)] + [f"G{r}" for r in range(section + 2, end3 + 1)] + [f"I{r}" for r in range(section + 2, end3 + 1)])
 add_dropdown(ws, "待填,已填,待核定,已核定", f"H{section + 2}:H{end3}")
+add_status_rules(ws, "H", section + 2, end3)
+
+section = end3 + 2
+ws.merge_cells(start_row=section, start_column=2, end_row=section, end_column=9)
+ws.cell(row=section, column=2, value="后台流程配置与 AI 默认草稿")
+ws.cell(row=section, column=2).fill = PatternFill("solid", fgColor=PALE)
+ws.cell(row=section, column=2).font = Font(name="Microsoft YaHei", size=11, bold=True, color=PRIMARY)
+headers = ["编号", "配置环节", "PRD 已确认约定", "需要填写或确认的内容", "填写人", "责任人 / 确认人", "状态", "生效日期"]
+for c, value in enumerate(headers, start=2):
+    ws.cell(row=section + 1, column=c, value=value)
+style_header(ws, section + 1, 2, 9)
+rows = [
+    ["X-01", "后台配置入口", "主管可在小程序后台直接填写并确认流程；正式以后台为准，本工作簿只作启动前核对工具", "后台账号、可见范围和配置页权限", "管理员", "业务负责人", "待填", None],
+    ["X-02", "AI 默认草稿", "AI 只按现有通知流程、应急预案和表 0/A/B/C 方向生成岗位级候选；不虚构人名、电话、企微 UserId、区域、时限或阈值", "确认启用哪些默认规则和待填字段展示方式", "主管", "业务负责人", "待填", None],
+    ["X-03", "主管后台修改", "主管补齐部门、岗位、人员、区域、频次、时限、升级路径和联系方式；界面区分 AI 建议值与人工核定值", "确认可修改字段、提示方式和修改留痕", "主管", "业务负责人", "待填", None],
+    ["X-04", "业务负责人确认", "派单、验收权限、分级、时限和紧急联系必须经业务负责人确认后启用", "确认签字方式、确认人和生效日期", "业务负责人", "业务负责人", "待签字", None],
+    ["X-05", "未确认草稿管控", "草稿只能预览和演示；不能真实派单、自动判消防合格或下发整改通知书；缺必填项时保存草稿并提示", "确认预览范围、提示文案和禁用规则", "技术负责人", "业务负责人", "待核定", None],
+    ["X-06", "版本与规则快照", "保存版本号、修改人、时间、旧值和新值、生效日期；工单保存派单时实际使用的规则快照", "确认版本保留期和查询权限", "技术负责人", "业务负责人", "待核定", None],
+    ["X-07", "敏感信息边界", "电话和企微 UserId 只在受限后台维护，不进公开 PRD、仓库或无权限页面", "确认受控后台访问权限和导出限制", "管理员", "业务负责人", "待核定", None],
+]
+end4 = write_rows(ws, section + 2, rows)
+style_body(ws, section + 2, end4, 2, 9)
+mark_readonly(ws, [f"B{r}" for r in range(section + 2, end4 + 1)] + [f"C{r}" for r in range(section + 2, end4 + 1)] + [f"D{r}" for r in range(section + 2, end4 + 1)] + [f"F{r}" for r in range(section + 2, end4 + 1)])
+mark_input(ws, [f"E{r}" for r in range(section + 2, end4 + 1)] + [f"G{r}" for r in range(section + 2, end4 + 1)] + [f"I{r}" for r in range(section + 2, end4 + 1)])
+add_dropdown(ws, "待填,已填,待核定,已核定,待签字,已签字", f"H{section + 2}:H{end4}")
+add_status_rules(ws, "H", section + 2, end4)
 
 # 主管组织确认
 ws = wb.create_sheet("主管组织确认")
@@ -369,13 +403,14 @@ rows = [
     ["S-17", "消防自动判定范围", "尚未限定", "逐项确认哪些检查项可自动判定，其余保持人工复核", "消防安全责任人、工程主管", "待核定", None],
     ["S-18", "防火门逐项核定", "园区部位台账缺失", "按设置部位、设计文件、适用标准逐项核对等级和检查方法", "消防安全责任人", "待核定", None],
     ["S-19", "通知书审核下发规则", "尚未确认", "确定谁审核、谁下发、谁签收及不得下发的情形", "主管、法务/消防责任人", "待核定", None],
+    ["S-20", "后台配置与 AI 默认草稿", "方向已确认", "业务负责人确认后台配置、AI 草稿、版本规则和受控后台权限", "业务负责人、技术负责人", "待签字", None],
 ]
 end = write_rows(ws, 7, rows)
 style_body(ws, 7, end, 2, 8)
-mark_readonly(ws, [f"B{r}" for r in range(7, end + 1)] + [f"C{r}" for r in range(7, end + 1)] + [f"E{r}" for r in range(7, end + 1)])
+mark_readonly(ws, [f"B{r}" for r in range(7, end + 1)] + [f"C{r}" for r in range(7, end + 1)] + [f"D{r}" for r in range(7, end + 1)] + [f"E{r}" for r in range(7, end + 1)])
 mark_input(ws, [f"F{r}" for r in range(7, end + 1)] + [f"H{r}" for r in range(7, end + 1)])
-add_dropdown(ws, "待填,已填,待核定,已核定,待签字,已签字,已完成", f"F7:F{end}")
-add_status_rules(ws, "F", 7, end)
+add_dropdown(ws, "待填,已填,待核定,已核定,待签字,已签字,已完成", f"G7:G{end}")
+add_status_rules(ws, "G", 7, end)
 
 ws = wb["填写说明"]
 ws.merge_cells("B20:F20")
@@ -387,6 +422,8 @@ extra_notes = [
     "表 C 补充了验收驳回返工时限和通知失败兜底对象。",
     "巡检与紧急配置补充了照片压缩标准、通知书填写规则和审核下发规则。",
     "主管组织确认补充了方案适配比较、跨企业登录实测、消防自动判定范围、防火门逐项核定及通知书下发规则。",
+    "巡检与紧急配置新增后台流程配置和 AI 默认草稿；主管可在后台修改，业务负责人确认后才正式启用。",
+    "主管组织确认新增后台配置与 AI 默认草稿的签字事项。",
 ]
 for i, text in enumerate(extra_notes, start=21):
     ws.merge_cells(start_row=i, start_column=2, end_row=i, end_column=6)
