@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>物业巡检小程序 UI/UX 重设计 Demo</title>
+<style>
+:root{
+  --color-primary:#1E293B;
+  --color-on-primary:#FFFFFF;
+  --color-secondary:#334155;
+  --color-on-secondary:#FFFFFF;
+  --color-accent:#22C55E;
+  --color-on-accent:#0F172A;
+  --color-background:#0B1220;
+  --color-foreground:#F8FAFC;
+  --color-card:#111C2F;
+  --color-card-foreground:#F8FAFC;
+  --color-muted:#1B2940;
+  --color-muted-foreground:#B6C4D6;
+  --color-border:#40516B;
+  --color-destructive:#EF4444;
+  --color-on-destructive:#FFFFFF;
+  --color-warning:#F59E0B;
+  --color-warning-ink:#1F1300;
+  --color-info:#60A5FA;
+  --color-ring:#FFFFFF;
+  --font-heading:"Fira Code","Cascadia Code",Consolas,monospace;
+  --font-body:"Fira Sans","Microsoft YaHei","PingFang SC",sans-serif;
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;
+  --radius-sm:4px;--radius-md:8px;--radius-lg:12px;
+  --shadow-md:0 8px 24px rgba(0,0,0,.28);
+  --transition:200ms ease;
+}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--color-background)}
+body{margin:0;min-height:100vh;background:var(--color-background);color:var(--color-foreground);font-family:var(--font-body);font-size:16px;line-height:1.5}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{color:var(--color-info)}
+:focus-visible{outline:3px solid var(--color-ring);outline-offset:2px}
+.skip-link{position:absolute;left:-9999px;top:8px;background:#fff;color:#000;padding:8px 12px;z-index:100}
+.skip-link:focus{left:8px}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(11,18,32,.96);border-bottom:1px solid var(--color-border);padding:12px 20px}
+.topbar-inner{max-width:1440px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{width:40px;height:40px;flex:0 0 auto;border-radius:var(--radius-md);background:var(--color-accent);color:var(--color-on-accent);display:grid;place-items:center;font-family:var(--font-heading);font-weight:700}
+.brand-title{font-family:var(--font-heading);font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-sub{color:var(--color-muted-foreground);font-size:12px;margin-top:2px}
+.mode-tabs{display:flex;gap:var(--space-2);flex-wrap:wrap}
+.mode-tab{min-height:44px;padding:8px 14px;border:1px solid var(--color-border);border-radius:var(--radius-md);background:transparent;color:var(--color-muted-foreground);font-weight:600;transition:background var(--transition),color var(--transition),border-color var(--transition)}
+.mode-tab:hover{background:var(--color-muted)}
+.mode-tab[aria-selected="true"]{background:var(--color-accent);border-color:var(--color-accent);color:var(--color-on-accent)}
+.view{max-width:1440px;margin:0 auto;padding:24px 20px 56px}
+.view-section{display:none;grid-template-columns:240px minmax(0,1fr);gap:20px}
+.view-section.active{display:grid}
+.view-head{grid-column:1/-1;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:1px solid var(--color-border);padding-bottom:16px}
+.view-head h1{font-family:var(--font-heading);font-size:22px;line-height:1.3;margin:0;color:var(--color-foreground)}
+.view-head p{max-width:760px;margin:6px 0 0;color:var(--color-muted-foreground);font-size:14px}
+.side{background:var(--color-card);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:12px;height:fit-content;position:sticky;top:82px}
+.side-title{font-family:var(--font-heading);font-size:12px;color:var(--color-muted-foreground);margin-bottom:8px;padding:0 8px}
+.side-nav{display:flex;flex-direction:column;gap:var(--space-2)}
+.side-btn{min-height:44px;border:1px solid transparent;background:transparent;color:var(--color-foreground);border-radius:var(--radius-md);padding:8px 10px;text-align:left;display:flex;align-items:center;gap:10px;transition:background var(--transition),border-color var(--transition)}
+.side-btn:hover{background:var(--color-muted)}
+.side-btn[aria-current="page"]{background:var(--color-muted);border-color:var(--color-border);color:var(--color-accent)}
+.side-icon{width:24px;height:24px;border-radius:6px;background:var(--color-secondary);color:#fff;display:grid;place-items:center;font-family:var(--font-heading);font-size:11px;flex:0 0 auto}
+.side-btn[aria-current="page"] .side-icon{background:var(--color-accent);color:var(--color-on-accent)}
+.panel{min-width:0}
+.panel-view{display:none}
+.panel-view.active{display:block}
+.card{background:var(--color-card);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:20px;box-shadow:var(--shadow-md)}
+.card+.card{margin-top:16px}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.card-head h2{font-family:var(--font-heading);font-size:17px;margin:0;color:var(--color-foreground)}
+.card-head p{margin:4px 0 0;color:var(--color-muted-foreground);font-size:13px}
+.status-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--color-border);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.status-pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.status-pill.green{color:#86EFAC;border-color:#166534;background:#052e16}
+.status-pill.amber{color:#FCD34D;border-color:#92400E;background:#3b2503}
+.status-pill.red{color:#FCA5A5;border-color:#991B1B;background:#3f0d0d}
+.status-pill.blue{color:#93C5FD;border-color:#1E40AF;background:#0b1f47}
+.status-pill.gray{color:#CBD5E1;border-color:var(--color-border);background:var(--color-muted)}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.metric{border:1px solid var(--color-border);border-radius:var(--radius-md);padding:14px;background:var(--color-muted)}
+.metric .label{font-size:12px;color:var(--color-muted-foreground)}
+.metric .num{font-family:var(--font-heading);font-size:28px;font-weight:700;margin-top:6px;color:var(--color-accent)}
+.metric .note{font-size:12px;color:var(--color-muted-foreground);margin-top:5px}
+.demo-stage{display:flex;gap:28px;align-items:center;justify-content:center}
+.phone{width:300px;height:600px;border:8px solid #020617;border-radius:32px;background:#F8FAFC;color:#0F172A;overflow:hidden;box-shadow:0 18px 45px rgba(0,0,0,.45);display:flex;flex-direction:column;flex:0 0 auto}
+.phone-bar{height:32px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:10px;color:#475569;border-bottom:1px solid #E2E8F0}
+.phone-nav{height:48px;background:#0F172A;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;position:relative}
+.phone-nav .back{position:absolute;left:12px;width:32px;height:32px;display:grid;place-items:center;border:0;background:transparent;color:#fff;border-radius:50%}
+.phone-body{flex:1;padding:12px;overflow:hidden}
+.phone-bottom{height:60px;background:#fff;border-top:1px solid #E2E8F0;display:grid;grid-template-columns:repeat(3,1fr)}
+.phone-tab{border:0;background:transparent;color:#64748B;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:44px}
+.phone-tab.active{color:#0F172A;font-weight:700}
+.weui-cell{background:#fff;border-radius:8px;padding:11px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;border:1px solid #E2E8F0;min-height:44px}
+.weui-cell .label{color:#0F172A;font-weight:650}
+.weui-cell .value{color:#475569;text-align:right}
+.check-item{background:#fff;border-radius:8px;padding:10px;margin-bottom:8px;border:1px solid #E2E8F0}
+.check-item .top{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#0F172A}
+.seg{display:flex;gap:8px;margin-top:8px}
+.seg button{min-height:44px;flex:1;border:1px solid #CBD5E1;background:#F8FAFC;border-radius:6px;font-size:11px;color:#334155;transition:background var(--transition),border-color var(--transition)}
+.seg button.sel{background:#0F172A;border-color:#0F172A;color:#fff}
+.seg button.bad.sel{background:#B91C1C;border-color:#B91C1C}
+.phone-btn{min-height:44px;width:100%;background:#0F172A;color:#fff;border:0;border-radius:8px;font-weight:700;font-size:12px;margin-top:8px;transition:opacity var(--transition)}
+.phone-btn:active{opacity:.82}
+.phone-btn.ghost{background:#fff;color:#0F172A;border:1px solid #0F172A}
+.phone-btn.danger{background:#B91C1C}
+.photo-box{min-height:84px;border:1px dashed #94A3B8;border-radius:8px;background:#F1F5F9;display:grid;place-items:center;color:#475569;font-size:11px;margin-top:8px;text-align:center;padding:10px}
+.phone-caption{max-width:520px}
+.phone-caption .big{font-family:var(--font-heading);font-size:21px;font-weight:700;line-height:1.35;margin-bottom:12px;color:var(--color-foreground)}
+.phone-caption ul{padding-left:20px;margin:12px 0 0;color:var(--color-muted-foreground);font-size:14px;line-height:1.65}
+.phone-caption li{margin-bottom:7px}
+.notice{border-left:4px solid var(--color-warning);background:rgba(245,158,11,.10);border-radius:6px;padding:12px 14px;color:#FDE68A;font-size:13px;line-height:1.55;margin-top:14px}
+.table{width:100%;border-collapse:collapse;font-size:13px}
+.table th,.table td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--color-border);vertical-align:top;color:var(--color-foreground)}
+.table th{font-family:var(--font-heading);font-size:12px;color:var(--color-muted-foreground);background:var(--color-muted)}
+.ticket{border:1px solid var(--color-border);border-radius:var(--radius-md);padding:14px;background:var(--color-muted)}
+.ticket+.ticket{margin-top:10px}
+.ticket-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ticket-head strong{font-size:14px;color:var(--color-foreground)}
+.ticket-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ticket-desc{font-size:13px;color:var(--color-muted-foreground);margin-top:10px;line-height:1.55}
+.ticket-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.mini-btn{min-height:40px;padding:7px 12px;border:1px solid var(--color-border);background:transparent;color:var(--color-foreground);border-radius:var(--radius-sm);font-size:12px;transition:background var(--transition)}
+.mini-btn:hover{background:var(--color-muted)}
+.mini-btn.primary{background:var(--color-accent);border-color:var(--color-accent);color:var(--color-on-accent);font-weight:700}
+.mini-btn.warn{background:var(--color-warning);border-color:var(--color-warning);color:var(--color-warning-ink)}
+.mini-btn.danger{background:var(--color-destructive);border-color:var(--color-destructive);color:var(--color-on-destructive)}
+.timeline{display:flex;flex-direction:column;gap:10px}
+.event{border-left:3px solid var(--color-border);padding:2px 0 2px 12px;display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--color-foreground)}
+.event strong{color:var(--color-accent)}
+.event.ok{border-left-color:var(--color-accent)}
+.event.reject{border-left-color:var(--color-destructive)}
+.form-row{margin-bottom:14px}
+.form-row label{display:block;font-size:13px;color:var(--color-foreground);margin-bottom:6px;font-weight:650}
+.form-row input,.form-row select,.form-row textarea{width:100%;min-height:44px;border:1px solid var(--color-border);border-radius:var(--radius-sm);padding:10px 12px;font-size:16px;background:#0B1220;color:var(--color-foreground);outline:none}
+.form-row textarea{min-height:84px;resize:vertical}
+.form-row .help{font-size:12px;color:var(--color-muted-foreground);margin-top:5px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.config-state{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.state-chip{min-height:40px;border:1px solid var(--color-border);border-radius:var(--radius-sm);padding:8px 10px;background:transparent;color:var(--color-muted-foreground);font-size:12px}
+.state-chip[aria-pressed="true"]{border-color:var(--color-accent);background:rgba(34,197,94,.12);color:#86EFAC;font-weight:700}
+.code-lines{font-family:var(--font-heading);font-size:12px;line-height:1.8;color:#D7E3F4}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(12px);background:#F8FAFC;color:#0F172A;border:1px solid #CBD5E1;border-radius:8px;padding:10px 16px;font-size:13px;opacity:0;pointer-events:none;transition:var(--transition);z-index:100;max-width:min(92vw,560px)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.bottom-tip{text-align:center;color:var(--color-muted-foreground);font-size:12px;padding:8px 20px 28px}
+@media (max-width:1024px){.view-section{grid-template-columns:1fr}.side{position:static}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.demo-stage{flex-direction:column}.phone-caption{max-width:none}}
+@media (max-width:768px){.topbar-inner{align-items:flex-start;flex-direction:column}.mode-tabs{width:100%;overflow:auto;flex-wrap:nowrap;padding-bottom:4px}.view{padding:16px 12px 44px}.g2,.g3,.g4,.form-grid{grid-template-columns:1fr}.view-head{align-items:flex-start;flex-direction:column}.phone{transform:scale(.92);transform-origin:top center;margin-bottom:-48px}.table{display:block;overflow-x:auto}.card{padding:14px}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">巡</div>
+      <div><div class="brand-title">物业巡检小程序 UI/UX 重设计</div><div class="brand-sub">UI UX Pro Max · Minimalism & Swiss Style · 密度 8 / 动效 3</div></div>
+    </div>
+    <nav class="mode-tabs" id="modeTabs" role="tablist" aria-label="演示端切换">
+      <button class="mode-tab" role="tab" aria-selected="true" data-view="worker">员工端</button>
+      <button class="mode-tab" role="tab" aria-selected="false" data-view="supervisor">主管配置端</button>
+      <button class="mode-tab" role="tab" aria-selected="false" data-view="admin">后台端</button>
+      <button class="mode-tab" role="tab" aria-selected="false" data-view="design">设计系统</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="view">
+
+<section id="view-worker" class="view-section active" role="tabpanel" aria-label="员工端">
+  <div class="view-head"><div><h1>员工端</h1><p>移动优先。每个页面只有一个主操作，状态同时用文字、图标形状和颜色表达，避免只靠颜色判断。</p></div><span class="status-pill green">一期闭环</span></div>
+  <aside class="side"><div class="side-title">员工任务</div><nav class="side-nav">
+    <button class="side-btn" aria-current="page" data-worker-view="patrol"><span class="side-icon">巡</span>今日巡检</button>
+    <button class="side-btn" data-worker-view="report"><span class="side-icon">拍</span>随手拍</button>
+    <button class="side-btn" data-worker-view="tickets"><span class="side-icon">单</span>工单队列</button>
+    <button class="side-btn" data-worker-view="verify"><span class="side-icon">验</span>独立验收</button>
+    <button class="side-btn" data-worker-view="offline"><span class="side-icon">网</span>弱网与记录</button>
+  </nav></aside>
+  <div class="panel">
+    <div class="panel-view active" id="worker-patrol">
+      <div class="card"><div class="card-head"><h2>巡检打卡</h2><span class="status-pill amber">待复核 ≠ 合格</span></div>
+        <div class="demo-stage">
+          <div class="phone" aria-label="巡检页面模拟手机">
+            <div class="phone-bar"><span>企业微信 · 物业巡检</span><span>10:24</span></div>
+            <div class="phone-nav"><button class="back" aria-label="返回">‹</button>今日巡检</div>
+            <div class="phone-body">
+              <div class="weui-cell"><span class="label">地下车库 B 区</span><span class="value">主管配置 v3 · 6 项</span></div>
+              <div class="check-item"><div class="top"><span>1. 消防通道畅通</span><span>必填 · 已合格</span></div><div class="seg"><button class="sel">✓ 合格</button><button class="bad" onclick="pickBad(this)">! 不合格</button><button>? 待复核</button></div></div>
+              <div class="check-item"><div class="top"><span>2. 消火栓箱完好</span><span>必填 · 待复核</span></div><div class="seg"><button>✓ 合格</button><button class="bad" onclick="pickBad(this)">! 不合格</button><button class="sel">? 待复核</button></div></div>
+              <div class="check-item"><div class="top"><span>3. 防火门状态</span><span>阈值待核定</span></div><div class="seg"><button>✓ 合格</button><button class="bad" onclick="pickBad(this)">! 不合格</button><button class="sel">? 待复核</button></div></div>
+              <div class="photo-box">现场照片 · 不合格项必填<br><strong>压缩上传，但保留问题细节</strong></div>
+              <button class="phone-btn" onclick="toast('草稿已保存在本机；提交后进入工单闭环')">保存并提交巡检</button>
+            </div>
+            <div class="phone-bottom"><button class="phone-tab active">巡<em>巡检</em></button><button class="phone-tab">单<em>工单</em></button><button class="phone-tab">我<em>我的</em></button></div>
+          </div>
+          <div class="phone-caption"><div class="big">状态不是颜色游戏</div><ul><li>每个状态带文字和符号：合格、不合格、待复核</li><li>“待核定阈值”不能显示成“合格”</li><li>不合格项必须拍照并写说明</li><li>提交后自动建单，按确认后的规则派发</li><li>弱网草稿保留打卡基本信息和上传消息 id</li></ul><div class="notice">关键改动：把原先的纯色按钮改为“符号 + 文字”，降低误触和误判；按钮最小高度 44px，间距 8px。</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-view" id="worker-report">
+      <div class="card"><div class="card-head"><h2>随手拍</h2><span class="status-pill red">非常紧急先电话</span></div>
+        <div class="demo-stage">
+          <div class="phone" aria-label="随手拍页面模拟手机">
+            <div class="phone-bar"><span>企业微信 · 随手拍</span><span>16:07</span></div><div class="phone-nav"><button class="back" aria-label="返回">‹</button>问题上报</div>
+            <div class="phone-body">
+              <div class="weui-cell"><span class="label">问题类型</span><span class="value">现场情况</span></div><div class="photo-box">现场照片 · 可调用相机</div>
+              <div class="weui-cell"><span class="label">紧急程度</span><span class="value" id="urgentValue">普通</span></div>
+              <div class="seg"><button class="sel" onclick="setUrgent(this,'普通')">普通</button><button onclick="setUrgent(this,'紧急')">紧急</button><button class="bad" onclick="setUrgent(this,'非常紧急')">非常紧急</button></div>
+              <div id="emergencyPanel" hidden style="margin-top:12px;border:1px solid #B91C1C;background:#FEF2F2;border-radius:8px;padding:10px;color:#7F1D1D">
+                <div style="font-weight:700;font-size:11px;margin-bottom:8px">请先按现场应急预案处置</div>
+                <div class="weui-cell"><span class="label">主管电话</span><span class="value">未配置</span></div>
+                <div class="weui-cell"><span class="label">应急热线</span><span class="value">园区应急热线</span></div>
+                <button class="phone-btn danger" onclick="toast('跳转到手机拨号界面，由用户按下拨打')">点击号码跳转拨号</button>
+              </div>
+              <button class="phone-btn" onclick="toast('提交后进入与巡检相同的工单流程')">提交上报</button>
+            </div>
+            <div class="phone-bottom"><button class="phone-tab active">拍<em>上报</em></button><button class="phone-tab">单<em>工单</em></button><button class="phone-tab">我<em>我的</em></button></div>
+          </div>
+          <div class="phone-caption"><div class="big">系统提醒，人做决定</div><ul><li>非常紧急时立即弹出主管电话和应急热线</li><li>点击号码跳转手机拨号界面并填好号码</li><li>系统不自动拨号，也不能证明电话已接通</li><li>离线或提交失败时紧急面板照常可用</li><li>是否报警仍按园区应急预案由人判断</li></ul><div class="notice">Demo 使用占位号码“未配置”，不展示真实手机号。</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-view" id="worker-tickets">
+      <div class="card"><div class="card-head"><h2>工单队列</h2><span class="status-pill blue">扫码速度优先</span></div>
+        <div class="ticket"><div class="ticket-head"><strong>WO-2026-014｜消防通道被杂物占用</strong><span class="status-pill amber">待处理</span></div><div class="ticket-meta"><span class="status-pill blue">分级：一般</span><span class="status-pill gray">来源：巡检</span><span class="status-pill gray">时限：待配置</span></div><div class="ticket-desc">地下车库 B 区消防通道发现纸箱和旧货架占用，现场照片已上传。</div><div class="ticket-actions"><button class="mini-btn primary" onclick="toast('进入处理填写页')">接单处理</button><button class="mini-btn" onclick="toast('查看证据')">查看证据</button></div></div>
+        <div class="ticket"><div class="ticket-head"><strong>WO-2026-018｜灭火器压力表偏黄区</strong><span class="status-pill blue">待验收</span></div><div class="ticket-meta"><span class="status-pill blue">分级：一般</span><span class="status-pill gray">来源：随手拍</span></div><div class="ticket-desc">处理人已上传更换照片和说明，等待独立验收。</div><div class="ticket-actions"><button class="mini-btn primary" onclick="toast('进入独立验收页')">独立验收</button><button class="mini-btn danger" onclick="toast('驳回必须填写原因')">驳回</button></div></div>
+        <div class="ticket"><div class="ticket-head"><strong>WO-2026-021｜安全出口指示灯不亮</strong><span class="status-pill green">已完成</span></div><div class="ticket-meta"><span class="status-pill gray">来源：巡检</span><span class="status-pill gray">记录可打印</span></div><div class="ticket-actions"><button class="mini-btn" onclick="toast('导出可打印记录')">查看 / 打印</button></div></div>
+      </div>
+    </div>
+
+    <div class="panel-view" id="worker-verify">
+      <div class="card"><div class="card-head"><h2>独立验收</h2><span class="status-pill red">服务端拦截自验收</span></div>
+        <div class="grid g2">
+          <div class="ticket"><div class="ticket-head"><strong>WO-2026-018｜灭火器压力表偏黄区</strong><span class="status-pill blue">待验收</span></div><div class="timeline" style="margin-top:16px"><div class="event"><span><strong>上报人</strong> 提交问题与照片</span><span>15:12</span></div><div class="event ok"><span><strong>系统</strong> 建单并按规则派发</span><span>15:12</span></div><div class="event"><span><strong>处理人</strong> 更换并上传结果照片</span><span>16:05</span></div><div class="event ok"><span><strong>验收人</strong> 独立验收通过</span><span>16:22</span></div></div><div class="ticket-actions"><button class="mini-btn primary" onclick="toast('验收通过，记录进入已完成')">验收通过</button><button class="mini-btn danger" onclick="toast('驳回必须填写原因')">驳回</button></div></div>
+          <div class="card" style="background:#0F172A;border-color:#334155;box-shadow:none"><h2 style="font-family:var(--font-heading);font-size:16px;margin:0 0 12px">权限规则</h2><div class="code-lines">处理人 → 提交处理结果<br>验收人 → 独立通过 / 驳回<br><br>处理人尝试验收自己的工单<br><span style="color:#FCA5A5">服务端拒绝：无验收权限</span><br><br>驳回 → 回到处理中并另起返工时限</div><button class="phone-btn danger" onclick="toast('服务端已拒绝：处理人不能验收自己的工单')">模拟处理人自验收</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-view" id="worker-offline">
+      <div class="card"><div class="card-head"><h2>弱网与记录</h2><span class="status-pill amber">幂等上传</span></div>
+        <div class="grid g3"><div class="metric"><div class="label">弱网状态</div><div class="num">本机暂存</div><div class="note">保留打卡基本信息和上传消息 id</div></div><div class="metric"><div class="label">恢复网络</div><div class="num">自动上传</div><div class="note">服务端按唯一 id 防止重复建单</div></div><div class="metric"><div class="label">纸质归档</div><div class="num">可打印</div><div class="note">记录含照片、签名位和状态变化</div></div></div>
+        <table class="table" style="margin-top:16px"><thead><tr><th>时间</th><th>内容</th><th>状态</th><th>操作</th></tr></thead><tbody><tr><td>今天 10:24</td><td>巡检发现消防通道被杂物占用</td><td><span class="status-pill amber">已建单</span></td><td><button class="mini-btn" onclick="toast('查看记录')">查看</button></td></tr><tr><td>昨天 16:07</td><td>随手拍上报灭火器压力异常</td><td><span class="status-pill blue">待验收</span></td><td><button class="mini-btn" onclick="toast('查看记录')">查看</button></td></tr><tr><td>前天 09:31</td><td>巡检上报安全出口指示灯不亮</td><td><span class="status-pill green">已验收</span></td><td><button class="mini-btn" onclick="toast('导出可打印记录')">打印</button></td></tr></tbody></table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="view-supervisor" class="view-section" role="tabpanel" aria-label="主管配置端">
+  <div class="view-head"><div><h1>主管配置端</h1><p>按 App Shell 模式设计：侧边导航、筛选区、状态条、数据表、详情面板。规则修改和授权确认分成两个动作。</p></div><span class="status-pill amber">修改不等于授权</span></div>
+  <aside class="side"><div class="side-title">配置任务</div><nav class="side-nav"><button class="side-btn" aria-current="page" data-supervisor-view="config"><span class="side-icon">配</span>规则配置</button><button class="side-btn" data-supervisor-view="ai"><span class="side-icon">AI</span>AI 草稿</button><button class="side-btn" data-supervisor-view="template"><span class="side-icon">纸</span>通知书</button><button class="side-btn" data-supervisor-view="contact"><span class="side-icon">急</span>紧急联系人</button></nav></aside>
+  <div class="panel">
+    <div class="panel-view active" id="supervisor-config">
+      <div class="card"><div class="card-head"><h2>规则配置</h2><span class="status-pill amber">待业务负责人确认</span></div>
+        <div class="form-grid"><div class="form-row"><label for="taskName">巡检任务名称</label><input id="taskName" value="地下车库日常巡检"><div class="help">主管可改，不等于最终授权</div></div><div class="form-row"><label for="freq">频次</label><select id="freq"><option>每日</option><option>每周</option><option>每月</option></select></div><div class="form-row"><label for="handler">处理岗位</label><select id="handler"><option>待主管填写</option><option>工程岗</option><option>秩序岗</option></select></div><div class="form-row"><label for="verifier">独立验收岗位</label><select id="verifier"><option>待主管填写</option><option>条线主管</option><option>物业经理</option></select></div><div class="form-row"><label for="sla">处理时限</label><select id="sla"><option>待主管填写</option><option>2 小时</option><option>当天</option><option>24 小时</option></select><div class="help">未确认前不参与真实计时和派单</div></div><div class="form-row"><label for="escalate">超时升级对象</label><select id="escalate"><option>待主管填写</option><option>上一级主管</option><option>业务负责人</option></select></div></div>
+        <div class="notice">表单错误显示在字段下方，并用 aria-describedby 关联；失败提交保留已填写内容，不重置表单。</div>
+        <div class="ticket-actions"><button class="mini-btn primary" onclick="toast('已保存为草稿，等待业务负责人确认')">保存草稿</button><button class="mini-btn warn" onclick="toast('提交业务负责人确认')">提交确认</button><button class="mini-btn" onclick="toast('预览配置，不用于真实派单')">预览</button></div>
+      </div>
+    </div>
+    <div class="panel-view" id="supervisor-ai">
+      <div class="card"><div class="card-head"><h2>AI 默认草稿四态</h2><span class="status-pill amber">AI 不代替授权</span></div><div class="config-state" id="configStates"><button class="state-chip" aria-pressed="true" data-state="draft">① AI 草稿</button><button class="state-chip" aria-pressed="false" data-state="edited">② 主管已修改</button><button class="state-chip" aria-pressed="false" data-state="confirmed">③ 业务负责人确认</button><button class="state-chip" aria-pressed="false" data-state="live">④ 正式启用</button></div>
+        <div class="grid g2"><div class="card" style="box-shadow:none;margin:0"><h3 id="configTitle" style="font-family:var(--font-heading);margin:0 0 10px">AI 默认草稿</h3><p id="configDescription" style="color:var(--color-muted-foreground);font-size:13px;margin:0 0 14px">AI 按现有通知流程和应急预案预填岗位级路由、已有响应节点和待填字段。</p><div class="weui-cell"><span class="label">处理岗位</span><span class="value" id="cfgHandler">岗位级候选 · 待核定</span></div><div class="weui-cell"><span class="label">独立验收</span><span class="value" id="cfgVerifier">候选岗位 · 待指定</span></div><div class="weui-cell"><span class="label">处理时限</span><span class="value" id="cfgSla">待主管填写</span></div><div class="weui-cell"><span class="label">消防阈值</span><span class="value" id="cfgThreshold">待责任人核定</span></div><div class="weui-cell"><span class="label">紧急联系人</span><span class="value" id="cfgContact">未配置</span></div></div>
+        <div class="card" style="box-shadow:none;margin:0"><h3 style="font-family:var(--font-heading);margin:0 0 12px">责任边界</h3><div class="code-lines">AI 生成默认草稿<br>↓ 主管补齐人和规则<br>主管修改 ≠ 最终授权<br>↓ 业务负责人确认<br>确认后的规则才参与自动派单和验收权限<br>↓ 正式启用<br>工单保存派单时的规则快照</div></div></div>
+        <div class="notice" id="configWarning">未确认草稿只能预览和演示；不得真实派单、不得自动判消防合格、不得下发整改通知书。</div>
+      </div>
+    </div>
+    <div class="panel-view" id="supervisor-template">
+      <div class="card"><div class="card-head"><h2>整改通知书模板</h2><span class="status-pill red">未审核不得下发</span></div><div class="form-grid"><div class="form-row"><label for="tplFile">模板文件</label><input id="tplFile" value="整改通知书 · 待审核"></div><div class="form-row"><label for="tplScope">适用对象</label><select id="tplScope"><option>租户消防整改</option><option>一般内部异常</option></select></div><div class="form-row"><label for="tplFields">AI 提取字段</label><input id="tplFields" value="称谓、问题清单、落款日期、签名位"></div><div class="form-row"><label for="tplReviewer">审核人</label><select id="tplReviewer"><option>待主管填写</option><option>法务</option><option>消防责任人</option></select></div></div><div class="notice">AI 只提取原有字段并提出新增字段建议，不虚构监管信息、告知次数或法律后果。</div><div class="ticket-actions"><button class="mini-btn primary" onclick="toast('保存模板草稿')">保存草稿</button><button class="mini-btn warn" onclick="toast('送审法务 / 消防责任人')">送审</button></div></div>
+    </div>
+    <div class="panel-view" id="supervisor-contact">
+      <div class="card"><div class="card-head"><h2>紧急联系人</h2><span class="status-pill amber">号码只在后台维护</span></div><div class="form-grid"><div class="form-row"><label for="phone1">条线主管电话</label><input id="phone1" inputmode="tel" placeholder="未配置"><div class="help">Demo 不展示真实号码</div></div><div class="form-row"><label for="phone2">值班或替班主管电话</label><input id="phone2" inputmode="tel" placeholder="未配置"></div><div class="form-row"><label for="hotline">园区应急热线</label><input id="hotline" inputmode="tel" placeholder="未配置"></div><div class="form-row"><label for="effective">生效时间</label><select id="effective"><option>待配置</option><option>立即生效</option><option>指定时间生效</option></select></div></div><div class="notice">非常紧急时弹出号码并跳转手机拨号界面；系统不自动拨号，也不能证明电话已接通。</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="view-admin" class="view-section" role="tabpanel" aria-label="后台端">
+  <div class="view-head"><div><h1>后台端</h1><p>受限后台负责身份、角色和版本，不替代业务负责人确认。所有信息用高密度表格和详情操作呈现。</p></div><span class="status-pill gray">权限收敛</span></div>
+  <aside class="side"><div class="side-title">后台任务</div><nav class="side-nav"><button class="side-btn" aria-current="page" data-admin-view="enterprise"><span class="side-icon">企</span>企业授权</button><button class="side-btn" data-admin-view="roles"><span class="side-icon">人</span>人员角色</button><button class="side-btn" data-admin-view="version"><span class="side-icon">版</span>版本留痕</button></nav></aside>
+  <div class="panel">
+    <div class="panel-view active" id="admin-enterprise"><div class="card"><div class="card-head"><h2>企业授权</h2><span class="status-pill amber">企微分别授权</span></div><table class="table"><thead><tr><th>关联企业</th><th>企微授权</th><th>人员角色绑定</th><th>操作</th></tr></thead><tbody><tr><td>主企业</td><td><span class="status-pill green">已授权</span></td><td><span class="status-pill amber">待核对</span></td><td><button class="mini-btn" onclick="toast('查看授权状态')">查看</button></td></tr><tr><td>子公司 A</td><td><span class="status-pill amber">待授权</span></td><td><span class="status-pill gray">未开始</span></td><td><button class="mini-btn" onclick="toast('企微侧完成授权后才能绑定人员')">企微授权</button></td></tr><tr><td>子公司 B</td><td><span class="status-pill red">授权过期</span></td><td><span class="status-pill gray">不可用</span></td><td><button class="mini-btn" onclick="toast('重新完成企微授权')">续期</button></td></tr></tbody></table><div class="notice">不要靠“新增公司”代替企业微信授权；每个关联企业都要分别授权。</div></div></div>
+    <div class="panel-view" id="admin-roles"><div class="card"><div class="card-head"><h2>人员角色绑定</h2><span class="status-pill amber">需业务负责人确认</span></div><table class="table"><thead><tr><th>部门</th><th>岗位</th><th>人数</th><th>上报</th><th>处理</th><th>独立验收</th><th>操作</th></tr></thead><tbody><tr><td>秩序部</td><td>秩序员</td><td>7</td><td><span class="status-pill green">可上报</span></td><td><span class="status-pill gray">待确认</span></td><td><span class="status-pill gray">待确认</span></td><td><button class="mini-btn" onclick="toast('编辑岗位权限')">编辑</button></td></tr><tr><td>秩序部</td><td>秩序班长</td><td>待补</td><td><span class="status-pill green">可上报</span></td><td><span class="status-pill amber">待确认</span></td><td><span class="status-pill amber">待确认</span></td><td><button class="mini-btn" onclick="toast('编辑岗位权限')">编辑</button></td></tr><tr><td>工程部</td><td>工程主管</td><td>待补</td><td><span class="status-pill green">可上报</span></td><td><span class="status-pill amber">待确认</span></td><td><span class="status-pill amber">待确认</span></td><td><button class="mini-btn" onclick="toast('编辑岗位权限')">编辑</button></td></tr></tbody></table><div class="notice">处理人不能验收自己的工单；具体岗位、替班规则和名单需业务负责人确认。</div></div></div>
+    <div class="panel-view" id="admin-version"><div class="card"><div class="card-head"><h2>版本留痕</h2><span class="status-pill blue">可追溯</span></div><div class="timeline"><div class="event"><span><strong>主管</strong> 修改处理时限：待填写 → 24 小时</span><span>今天 09:41</span></div><div class="event"><span><strong>系统</strong> 生成草稿版本 v0.9</span><span>今天 09:38</span></div><div class="event ok"><span><strong>业务负责人</strong> 确认派单岗位：工程岗</span><span>昨天 16:12</span></div><div class="event"><span><strong>主管</strong> 上传通知书模板</span><span>昨天 14:30</span></div></div><div class="notice">每次保存记录修改人、时间、旧值、新值和生效日期；工单保留派单时的规则快照。</div></div></div>
+  </div>
+</section>
+
+<section id="view-design" class="view-section" role="tabpanel" aria-label="设计系统">
+  <div class="view-head"><div><h1>设计系统</h1><p>由 UI UX Pro Max 搜索结果生成：App Shell + Minimalism & Swiss Style，适配企业内部工具的高密度工作流。</p></div><span class="status-pill blue">可交付规范</span></div>
+  <div class="panel" style="grid-column:1/-1">
+    <div class="card"><div class="grid g4"><div class="metric"><div class="label">Pattern</div><div class="num">App Shell</div><div class="note">侧栏 + 数据表 + 详情面板</div></div><div class="metric"><div class="label">Style</div><div class="num">Swiss</div><div class="note">网格、高对比、无装饰性阴影</div></div><div class="metric"><div class="label">Density</div><div class="num">8/10</div><div class="note">后台和管理页面高密度</div></div><div class="metric"><div class="label">Motion</div><div class="num">3/10</div><div class="note">200-250ms 轻过渡，尊重减少动效</div></div></div>
+      <div class="grid g3" style="margin-top:16px">
+        <div class="ticket"><strong>色彩令牌</strong><div class="ticket-desc">Primary #1E293B · Accent #22C55E · Card #111C2F · Border #40516B · Destructive #EF4444。状态不只靠颜色，还配文字与符号。</div></div>
+        <div class="ticket"><strong>字体</strong><div class="ticket-desc">标题和数据用 Fira Code，正文用 Fira Sans，中文回退到微软雅黑 / 苹方。正文 16px，行高 1.5。</div></div>
+        <div class="ticket"><strong>间距</strong><div class="ticket-desc">4/8/12/16/24/32px 的 4/8 节奏；触控目标至少 44px，相邻按钮至少 8px 间距。</div></div>
+        <div class="ticket"><strong>表单</strong><div class="ticket-desc">标签常驻，错误贴近字段并关联 aria-describedby；提交失败保留输入；必填项有明确提示。</div></div>
+        <div class="ticket"><strong>导航</strong><div class="ticket-desc">桌面端侧栏，移动端顶部 Tab 或底部三入口；返回行为可预测，当前状态高亮。</div></div>
+        <div class="ticket"><strong>动效</strong><div class="ticket-desc">只做必要的状态反馈；过渡 150-300ms；prefers-reduced-motion 下关闭非必要动效。</div></div>
+      </div>
+      <div class="notice"><strong>与原版的主要差别：</strong>原版偏浅色卡片和蓝色强调；重设计版改为深色高密度工作台、绿色作为确认/主操作强调，更贴近内部巡检与后台工具。移动端仍保留大触控区、短路径和明确状态。</div>
+    </div>
+  </div>
+</section>
+
+</main>
+<div class="bottom-tip">UI/UX 重设计 Demo · 基于 UI UX Pro Max 的设计系统建议 · 非上线承诺</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+const toast=document.getElementById('toast');let toastTimer;
+function toast(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2600)}
+function pickBad(btn){btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel')}
+function setUrgent(btn,value){btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('sel'));btn.classList.add('sel');document.getElementById('urgentValue').textContent=value;const panel=document.getElementById('emergencyPanel');panel.hidden=value!=='非常紧急'}
+function activateGroup(buttons,panelPrefix){buttons.forEach(btn=>btn.addEventListener('click',()=>{buttons.forEach(b=>{b.classList.remove('active');b.removeAttribute('aria-current')});btn.classList.add('active');btn.setAttribute('aria-current','page');const group=btn.closest('.view-section');group.querySelectorAll(':scope > .panel > .panel-view').forEach(p=>p.classList.remove('active'));const target=document.getElementById(panelPrefix+btn.dataset[Object.keys(btn.dataset)[0]]);if(target)target.classList.add('active')}))}
+document.querySelectorAll('#modeTabs .mode-tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('#modeTabs .mode-tab').forEach(b=>b.setAttribute('aria-selected','false'));btn.setAttribute('aria-selected','true');document.querySelectorAll('.view-section').forEach(s=>s.classList.remove('active'));document.getElementById('view-'+btn.dataset.view).classList.add('active');window.scrollTo(0,0)}));
+activateGroup([...document.querySelectorAll('[data-worker-view]')],'worker-');
+activateGroup([...document.querySelectorAll('[data-supervisor-view]')],'supervisor-');
+activateGroup([...document.querySelectorAll('[data-admin-view]')],'admin-');
+const configStates={draft:{title:'AI 默认草稿',desc:'AI 按现有通知流程和应急预案预填岗位级路由、已有响应节点和待填字段。',handler:'岗位级候选 · 待核定',verifier:'候选岗位 · 待指定',sla:'待主管填写',threshold:'待责任人核定',contact:'未配置',warn:'未确认草稿只能预览和演示；不得真实派单、不得自动判消防合格、不得下发整改通知书。'},edited:{title:'主管已修改',desc:'主管补齐部门、岗位、区域、时限、升级路径和联系方式，但还没有最终授权。',handler:'主管已填岗位',verifier:'主管指定候选人',sla:'已填 · 待确认',threshold:'责任人已填 · 待确认',contact:'已填 · 生效时间待确认',warn:'主管填写不等于最终授权；系统仍应把这份配置标为待确认。'},confirmed:{title:'业务负责人确认',desc:'涉及派单、验收权限、分级、时限和紧急联系的内容已经完成业务授权。',handler:'岗位已确认',verifier:'独立验收人已确认',sla:'时限已确认',threshold:'阈值已核定',contact:'号码与生效时间已确认',warn:'确认后才能进入下一生效期；存量工单仍保留原规则快照。'},live:{title:'正式启用',desc:'确认后的规则进入正式生效期，参与自动派单、验收权限和超时升级。',handler:'正式规则 v1.0',verifier:'独立验收已启用',sla:'按正式规则计时',threshold:'按核定阈值人工或自动复核',contact:'按生效版本显示',warn:'规则变更需要新版本；消防阈值和通知书仍按规定人工审核。'}};
+document.querySelectorAll('#configStates .state-chip').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('#configStates .state-chip').forEach(b=>b.setAttribute('aria-pressed','false'));btn.setAttribute('aria-pressed','true');const s=configStates[btn.dataset.state];['configTitle','configDescription','cfgHandler','cfgVerifier','cfgSla','cfgThreshold','cfgContact','configWarning'].forEach((id,i)=>document.getElementById(id).textContent=[s.title,s.desc,s.handler,s.verifier,s.sla,s.threshold,s.contact,s.warn][i])}));
+</script>
+</body>
+</html>
