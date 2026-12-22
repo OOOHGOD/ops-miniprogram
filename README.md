@@ -16,6 +16,12 @@
 
 ## 目录
 
+打开[交互原型首页](outputs/patrol-ux/index.html)后，可从顶部在小程序、管理后台和二期数据面板之间切换。页面、岗位权限、组件规格与 PRD 验收场景的对应关系见[巡检 UI / UX 方案](design-system/default/pages/patrol-miniapp.md)。
+
+小程序内的管理后台可按身份直接走查。[小程序管理员](outputs/patrol-ux/index.html#admin)核对企业和员工，[条线主管](outputs/patrol-ux/index.html#supervisor)配置巡检、派单、应急联系与记录要求。通过「演示设置」可切换审批岗位，核对草稿、退回和生效版本。
+
+管理后台底部的[数据面板](outputs/patrol-ux/index.html#dashboard)是后续方案概念，不属于 V0.5 一期功能。概念中的统计全部标记为演示数据；PRD 明确暂缓统计大屏与复杂看板。
+
 | 路径 | 内容 |
 |---|---|
 | `llms.txt` | AI 入口：文件地图、阅读顺序、废弃清单 |

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>物业巡检 · 交互评审</title>
+  <link rel="stylesheet" href="patrol.css">
+  <script defer src="model.js"></script>
+  <script defer src="photos.js"></script>
+  <script defer src="management.js"></script>
+  <script defer src="patrol.js"></script>
+</head>
+<body>
+  <header class="desk-head">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><strong>物业巡检</strong><span class="head-divider"></span><span class="edition">一期交互评审</span></div>
+    <div class="top-tools"><span class="version">PRD V0.5</span><button class="subtle" id="settings-open">演示设置</button></div>
+    <nav id="preview-nav" class="preview-nav" aria-label="切换评审原型">
+      <a href="#home">小程序首页</a>
+      <a href="#admin">管理后台</a>
+      <a href="#dashboard">数据面板 <small>二期</small></a>
+    </nav>
+  </header>
+  <main class="board">
+    <aside class="rail" aria-label="评审场景"><div class="rail-heading">评审场景</div><nav id="scene-nav"></nav><div class="rail-note">切换场景会载入对应的演示身份。</div></aside>
+    <section class="device" aria-label="小程序交互原型">
+      <header id="app-bar" class="app-bar"></header>
+      <div id="persist-warning" role="alert" hidden>本次修改尚未保存。请保留本页，检查本机存储后重试。<button type="button" data-act="retry-save" class="link">重试保存</button></div>
+      <div id="screen" class="screen" tabindex="-1">正在打开工作台…</div>
+      <div id="action-bar" class="action-bar" hidden></div>
+      <nav id="tabbar" class="tabbar" aria-label="小程序主导航"></nav>
+    </section>
+    <aside class="notes" aria-label="页面评审说明"><div class="rail-heading">本页交互</div><div id="page-notes"></div></aside>
+  </main>
+  <dialog id="sheet" aria-labelledby="sheet-title"><div id="sheet-body"></div></dialog>
+  <dialog id="photo-viewer" aria-labelledby="photo-title"><div id="photo-view"></div></dialog>
+  <div id="announcement" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
+  <section id="printout" aria-label="打印记录"></section>
+</body>
+</html>
