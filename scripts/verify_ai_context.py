@@ -5,15 +5,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 AI = ROOT / "ai-context"
-PRD = ROOT / "PRD_物业小程序一期_V0.3_2026-11-24.md"
+PRD = ROOT / "archive" / "PRD_物业小程序一期_V0.3_2026-11-24.md"
 CURRENT = ROOT / "PRD_物业小程序一期_V0.5_业务确认整理稿_2026-12-10.md"
 
 def sha(p): return hashlib.sha256(io.open(p, "rb").read()).hexdigest()
 
 # ---------- 1. 必需文件 ----------
 REQUIRED = [
-    "llms.txt", "AGENTS.md", "README.md", "AI_CONTEXT.md",
+    "llms.txt", "AGENTS.md", "README.md", "archive/AI_CONTEXT.md",
     CURRENT.name,
+    "archive/PRD_物业小程序一期_V0.3_2026-11-24.md",
     "ai-context/00_INDEX.md", "ai-context/01_SUMMARY.md", "ai-context/02_PRD.md",
     "ai-context/03_DECISIONS.md", "ai-context/04_OPEN_QUESTIONS.md",
     "ai-context/05_GLOSSARY.md", "ai-context/06_CHANGELOG.md", "ai-context/07_EVIDENCE_MAP.md",
@@ -74,7 +75,7 @@ for dp, _, fns in os.walk(AI):
         if p.suffix not in (".md", ".json", ".txt"): continue
         if SENS.search(io.open(p, encoding="utf-8", errors="ignore").read()):
             leaks.append(str(p.relative_to(ROOT)))
-for f in ("llms.txt", "AGENTS.md", "README.md", "AI_CONTEXT.md", CURRENT.name):
+for f in ("llms.txt", "AGENTS.md", "README.md", "archive/AI_CONTEXT.md", CURRENT.name):
     if SENS.search(io.open(ROOT / f, encoding="utf-8", errors="ignore").read()):
         leaks.append(f)
 print("5) sensitive leaks:", len(leaks), leaks if leaks else "")
