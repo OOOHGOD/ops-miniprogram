@@ -1,0 +1,27 @@
+name: Project CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  project-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify project context
+        run: python3 -X utf8 scripts/verify_ai_context.py
+      - name: Verify workflow controls
+        run: python3 scripts/check_workflow_controls.py
+      - name: Verify document names
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        shell: bash
+        run: |
+          set -eo pipefail
+          git diff --no-renames --name-only --diff-filter=AM -z "$BASE_SHA" HEAD -- docs/records | python3 scripts/verify_doc_names.py
